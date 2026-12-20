@@ -65,17 +65,36 @@ def init_db():
                 [("Бисквит", 0), ("Крем", 0), ("Шоколад", 0),
                  ("Орехи", 1), ("Ягоды", 0), ("Джем", 0)]
             )
-            cur.execute(
-                "INSERT INTO products (name, category_id, description, base_price, weight) "
-                "VALUES (?, ?, ?, ?, ?)",
-                ("Шоколадный торт", 1, "Классический шоколадный торт", 3000, "2 кг")
+
+            # Все 6 товаров
+            products_data = [
+                ("Шоколадный торт", 1, "День рождения", 3000, "2 кг", "uploads/cake1.jpg"),
+                ("«Молочная девочка»", 2, "Детям", 2500, "1.5 кг", "uploads/cake2.jpg"),
+                ("«Клубника - Ваниль»", 3, "Десерты", 2800, "1.5 кг", "uploads/cake3.jpg"),
+                ("Бенто-торт", 3, "Десерты", 2000, "0.5 кг", "uploads/cake4.jpg"),
+                ("Торт сникерс", 2, "Детям", 3200, "2 кг", "uploads/cake5.jpg"),
+                ("Торт «Медовик»", 1, "День рождения", 2700, "1.5 кг", "uploads/cake6.jpg"),
+            ]
+            cur.executemany(
+                "INSERT INTO products (name, category_id, description, base_price, weight, image_path) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                products_data
             )
-            pid = cur.lastrowid
+
+            # Ингредиенты для всех товаров (id 1..6)
             cur.executemany(
                 "INSERT INTO product_ingredients (product_id, ingredient_id, is_removable) "
                 "VALUES (?, ?, ?)",
-                [(pid, 1, 0), (pid, 2, 0), (pid, 3, 1), (pid, 4, 1), (pid, 6, 1)]
+                [
+                    (1, 1, 0), (1, 2, 0), (1, 3, 1), (1, 4, 1), (1, 6, 1),
+                    (2, 1, 0), (2, 3, 0), (2, 5, 1),
+                    (3, 1, 0), (3, 2, 1), (3, 5, 1),
+                    (4, 1, 0), (4, 2, 1), (4, 3, 1),
+                    (5, 1, 1), (5, 2, 1), (5, 5, 1),
+                    (6, 1, 1), (6, 2, 1), (6, 3, 1), (6, 4, 1),
+                ]
             )
+
             cur.execute(
                 "INSERT INTO privacy_policy_versions (version, text) VALUES (?, ?)",
                 ("1.0",
@@ -796,5 +815,4 @@ def admin_receipt(app_id):
 init_db()
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
