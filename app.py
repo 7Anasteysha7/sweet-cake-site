@@ -793,6 +793,7 @@ def admin_receipt(app_id):
         download_name=f"receipt_{app_id}.pdf"
     )
 
+init_db()
 
 if __name__ == "__main__":
     init_db()
