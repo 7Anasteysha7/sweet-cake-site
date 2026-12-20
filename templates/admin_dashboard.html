@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<section class="wide">
+  <h1>Дашборд</h1>
+  <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:30px;">
+    <div class="stat"><b>{{ total }}</b><span>Всего</span></div>
+    <div class="stat"><b>{{ new_count }}</b><span>Новые</span></div>
+    <div class="stat"><b>{{ calc_count }}</b><span>Рассчитаны</span></div>
+    <div class="stat"><b>{{ wait_count }}</b><span>Ждут предоплату</span></div>
+    <div class="stat"><b>{{ done_count }}</b><span>Выполнены</span></div>
+  </div>
+
+  <h2>Заявки по месяцам</h2>
+  <canvas id="monthChart" height="100"></canvas>
+
+  <h2 style="margin-top:30px;">По категориям</h2>
+  <canvas id="catChart" height="100"></canvas>
+
+  <div style="margin-top:30px;">
+    <a href="{{ url_for('admin') }}" class="btn btn-small">← К заявкам</a>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('monthChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ month_labels|tojson }},
+    datasets: [{ label: 'Заявки', data: {{ month_counts|tojson }}, backgroundColor: '#d4a373' }]
+  }
+});
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ cat_labels|tojson }},
+    datasets: [{ data: {{ cat_counts|tojson }}, backgroundColor: ['#d4a373','#8d6e63','#bcaaa4','#6d4c41','#a1887f'] }]
+  }
+});
+</script>
+{% endblock %}

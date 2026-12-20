@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+				<title>{% block title %}Кондитерская{% endblock %}</title>
+				<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+	<body>
+		<header>
+			<a href="{{ url_for('index') }}" class="logo">🍰 Sweet Cake</a>
+
+			<div class="header-contact">
+				<a href="tel:+79870557182" class="phone-link">📞 +7 (987) 055-71-82</a>
+				<span class="work-hours">🕒 Пн–Сб: 9:00–20:00</span>
+				<a href="https://max.ru/u/f9LHodD0cOL_zC-K2y-Uq2BcrUEWx6X-r2h9wzqQEZgikquvjz3ZkeiZhAI"
+				   target="_blank" rel="noopener" class="max-link">💬 MAX</a>
+			</div>
+
+			<nav class="navbar">
+				<button class="hamburger" id="hamburgerBtn" aria-label="Открыть меню">
+					<span></span>
+					<span></span>
+					<span></span>
+				</button>
+				<div class="nav-menu" id="navMenu">
+					<a href="{{ url_for('index') }}">Портфолио</a>
+					<a href="{{ url_for('about') }}">О кондитере</a>
+					<a href="{{ url_for('faq') }}">FAQ</a>
+					<a href="{{ url_for('reviews') }}">Отзывы</a>
+					<a href="{{ url_for('my_applications') }}">Мои заявки</a>
+					<a href="{{ url_for('apply') }}" class="btn-nav">Оставить заявку</a>
+					{% if session.get('admin') %}
+					<a href="{{ url_for('admin') }}">Админка</a>
+					<a href="{{ url_for('admin_dashboard') }}">Дашборд</a>
+					<a href="{{ url_for('logout') }}">Выйти</a>
+					{% else %}
+					<a href="{{ url_for('login') }}">Вход</a>
+					{% endif %}
+				</div>
+			</nav>
+		</header>
+
+		<main>
+			{% with messages = get_flashed_messages(with_categories=true) %}
+			{% if messages %}
+			<div class="flash-wrap">
+				{% for cat, msg in messages %}
+				<div class="flash flash-{{ cat }}">{{ msg }}</div>
+				{% endfor %}
+			</div>
+			{% endif %}
+			{% endwith %}
+			{% block content %}{% endblock %}
+		</main>
+
+		<footer>
+			<p>
+				© 2026 Sweet Cake · Частный кондитер ·
+				<a href="tel:+79870557182" style="color:#d4a373;">📞 +7 (987) 055-71-82</a> ·
+				<span style="color:#d4a373;">🕒 Пн–Сб: 9:00–20:00</span> ·
+				<a href="https://max.ru/u/f9LHodD0cOL_zC-K2y-Uq2BcrUEWx6X-r2h9wzqQEZgikquvjz3ZkeiZhAI"
+				   target="_blank" rel="noopener" style="color:#d4a373;">💬 MAX</a> ·
+				<a href="{{ url_for('privacy') }}" target="_blank" style="color:#d4a373;">Политика конфиденциальности</a>
+			</p>
+		</footer>
+
+		<script>
+			document.addEventListener('DOMContentLoaded', function() {
+			const hamburger = document.getElementById('hamburgerBtn');
+			const navMenu = document.getElementById('navMenu');
+			if (hamburger && navMenu) {
+			hamburger.addEventListener('click', function() {
+			navMenu.classList.toggle('active');
+			});
+			}
+			});
+		</script>
+	</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Портфолио (админ){% endblock %}
+{% block content %}
+<section class="wide">
+  <h1>Портфолио</h1>
+  <a href="{{ url_for('admin') }}" class="btn btn-small">← К заявкам</a>
+
+  <div class="app-card" style="margin-top:20px;">
+    <h3>Добавить работу</h3>
+    <form method="post" action="{{ url_for('admin_portfolio_add') }}" enctype="multipart/form-data" class="form">
+      <label>Название *<input type="text" name="title" required></label>
+      <label>Описание<textarea name="description" rows="2"></textarea></label>
+      <label>Категория
+        <select name="category_id">
+          <option value="">— не выбрана —</option>
+          <option value="1">Торт</option>
+          <option value="2">Бенто-торт</option>
+          <option value="3">Десертный стол</option>
+          <option value="4">Печенье</option>
+        </select>
+      </label>
+      <label>Фото<input type="file" name="image" accept="image/*"></label>
+      <button type="submit" class="btn">Добавить</button>
+    </form>
+  </div>
+
+  {% if items %}
+    <div class="grid" style="margin-top:20px;">
+      {% for item in items %}
+      <div class="card">
+        {% if item.image_path %}
+          <img src="{{ url_for('static', filename='uploads/' ~ item.image_path) }}" alt="{{ item.title }}">
+        {% endif %}
+        <div class="card-body">
+          <h3>{{ item.title }}</h3>
+          {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+          <form method="post" action="{{ url_for('admin_portfolio_delete', item_id=item.id) }}" style="margin-top:10px;">
+            <button type="submit" class="btn btn-small" style="background:#c44;">Удалить</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="margin-top:20px;">Пока нет работ.</p>
+  {% endif %}
+</section>
+{% endblock %}

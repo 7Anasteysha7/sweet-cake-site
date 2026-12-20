@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Заявка отправлена{% endblock %}
+{% block content %}
+<section class="narrow center">
+  <h1>Спасибо, {{ name }}!</h1>
+  <p>Ваша заявка получена. Я свяжусь с вами в течение 24 часов для расчёта стоимости.</p>
+  <p><b>Предоплата:</b> 50% от итоговой суммы. Реквизиты пришлёт кондитер после расчёта стоимости.</p>
+  <a href="{{ url_for('index') }}" class="btn">На главную</a>
+</section>
+{% endblock %}

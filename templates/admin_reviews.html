@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Модерация отзывов{% endblock %}
+{% block content %}
+<section class="wide">
+  <h1>Отзывы</h1>
+  <a href="{{ url_for('admin') }}" class="btn btn-small">← К заявкам</a>
+
+  {% if reviews %}
+    {% for r in reviews %}
+    <div class="app-card">
+      <div class="app-head">
+        <b>{{ r.name }}</b>
+        <span>★ {{ r.rating }}/5</span>
+        <span class="muted">{{ r.created_at }}</span>
+      </div>
+      <p>{{ r.text }}</p>
+      <div style="display:flex; gap:10px;">
+        {% if not r.is_approved %}
+        <form method="post" action="{{ url_for('approve_review', review_id=r.id) }}" style="display:inline;">
+          <button type="submit" class="btn btn-small">Одобрить</button>
+        </form>
+        {% else %}
+        <span style="color:green;">✓ Одобрен</span>
+        {% endif %}
+        <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}" style="display:inline;">
+          <button type="submit" class="btn btn-small" style="background:#c44;">Удалить</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p>Отзывов пока нет.</p>
+  {% endif %}
+</section>
+{% endblock %}

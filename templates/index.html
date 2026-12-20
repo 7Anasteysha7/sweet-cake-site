@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Портфолио · Sweet Atelier{% endblock %}
+{% block content %}
+
+<div class="page-bg">
+
+    <!-- Главный баннер -->
+    <section class="hero" style="background-image: url('{{ url_for('static', filename='uploads/hero_bg.jpg') }}');">
+        <div class="hero-overlay">
+            <h1>Торты и десерты ручной работы</h1>
+            <p>Индивидуальный заказ · Натуральные ингредиенты · Доставка по городу</p>
+            <a href="{{ url_for('apply') }}" class="btn">Оставить заявку</a>
+        </div>
+    </section>
+
+    <section class="portfolio">
+        <h2>Портфолио</h2>
+        <div class="grid">
+            {% for w in works %}
+            <div class="card">
+                <img src="{{ url_for('static', filename=w.img) }}" alt="{{ w.title }}">
+                <div class="card-body">
+                    <span class="tag">{{ w.category }}</span>
+                    <h3>{{ w.title }}</h3>
+                    <button type="button" class="btn btn-small"
+                            data-id="{{ w.id }}"
+                            data-title="{{ w.title }}"
+                            onclick="openIngredients(this.dataset.id, this.dataset.title)">
+                        Состав
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<!-- Модальное окно для состава -->
+<div id="ingredientsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:#fff; border-radius:16px; padding:24px; max-width:500px; width:90%; max-height:80vh; overflow:auto;">
+        <h3 id="modalTitle" style="margin-bottom:12px;"></h3>
+        <div id="modalIngredients"></div>
+        <div style="margin-top:16px; display:flex; gap:12px; justify-content:flex-end;">
+            <button onclick="closeModal()" class="btn btn-small" style="background:#aaa;">Закрыть</button>
+            <a id="modalApplyLink" href="/apply" class="btn btn-small">Оставить заявку</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function openIngredients(productId, title) {
+    document.getElementById('modalTitle').textContent = 'Состав: ' + title;
+    const list = document.getElementById('modalIngredients');
+    list.innerHTML = '<p>Загрузка...</p>';
+    document.getElementById('ingredientsModal').style.display = 'flex';
+
+    fetch(`/api/product/${productId}/ingredients`)
+        .then(r => r.json())
+        .then(data => {
+            list.innerHTML = '';
+            if (!data.length) {
+                list.innerHTML = '<p>Состав не указан.</p>';
+                return;
+            }
+            data.forEach(ing => {
+                const row = document.createElement('div');
+                row.style.marginBottom = '6px';
+                row.innerHTML = `<label><input type="checkbox" ${ing.is_removable ? '' : 'disabled'}> 
+                    ${ing.name}${ing.is_allergen ? ' ⚠ аллерген' : ''}</label>`;
+                list.appendChild(row);
+            });
+        });
+    document.getElementById('modalApplyLink').href = `/apply?product_id=${productId}`;
+}
+
+function closeModal() {
+    document.getElementById('ingredientsModal').style.display = 'none';
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Заявка №{{ app.id }}{% endblock %}
+{% block content %}
+<section class="wide">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <h1>Заявка №{{ app.id }}</h1>
+    <div style="display:flex; gap:10px;">
+      <a href="{{ url_for('admin_receipt', app_id=app.id) }}" class="btn btn-small">📄 Скачать чек (PDF)</a>
+      <a href="{{ url_for('admin') }}" class="btn btn-small">← Назад к заявкам</a>
+    </div>
+  </div>
+
+  <div class="app-card">
+    <p><b>Клиент:</b> {{ app.customer_name }}</p>
+    <p><b>Контакт:</b> {{ app.contact }}</p>
+    <p><b>Дата события:</b> {{ app.event_date }}</p>
+    <p><b>Категория:</b> {{ app.category }}</p>
+    {% if app.size_desc %}<p><b>Размер:</b> {{ app.size_desc }}</p>{% endif %}
+    {% if app.flavor %}<p><b>Вкус:</b> {{ app.flavor }}</p>{% endif %}
+    {% if app.style_desc %}<p><b>Оформление:</b> {{ app.style_desc }}</p>{% endif %}
+    {% if app.allergy_note %}<p><b>Аллергены:</b> {{ app.allergy_note }}</p>{% endif %}
+    {% if app.budget_range %}<p><b>Бюджет:</b> {{ app.budget_range }}</p>{% endif %}
+    {% if app.reference_image %}
+      <p><a href="{{ url_for('uploaded_file', filename=app.reference_image) }}" target="_blank">Референс-фото</a></p>
+    {% endif %}
+    {% if removed %}
+      <p><b>Клиент просит убрать:</b>
+        {% for r in removed %}{{ r.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+      </p>
+    {% endif %}
+    <p class="muted">Создано: {{ app.created_at }} · Обновлено: {{ app.updated_at }}</p>
+  </div>
+
+  <div class="app-card">
+    <h3>Статус и стоимость</h3>
+    <form method="post" action="{{ url_for('update_application', app_id=app.id) }}" class="inline-form">
+      <select name="status">
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if app.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="admin_quote" placeholder="Стоимость, ₽" value="{{ app.admin_quote or '' }}">
+      <input type="text" name="admin_note" placeholder="Внутренняя заметка" value="{{ app.admin_note or '' }}">
+      <button type="submit" class="btn btn-small">Сохранить</button>
+    </form>
+  </div>
+
+  <div class="app-card">
+    <h3>Предоплата (50%)</h3>
+    {% if app.prepayment_status == 'paid' %}
+      <p style="color:green;"><b>Предоплата получена</b> — {{ app.prepayment_amount }} ₽, способ: {{ app.prepayment_method or '—' }}, дата: {{ app.prepayment_paid_at }}</p>
+    {% else %}
+      <p>Предоплата ещё не отмечена.</p>
+      <form method="post" action="{{ url_for('admin_mark_prepay', app_id=app.id) }}" class="inline-form">
+        <input type="number" name="amount" placeholder="Сумма предоплаты, ₽" step="0.01" required>
+        <select name="method">
+          <option value="Перевод">Перевод</option>
+          <option value="СБП">СБП</option>
+          <option value="Наличные">Наличные</option>
+        </select>
+        <button type="submit" class="btn btn-small">Отметить предоплату полученной</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="app-card">
+    <h3>История изменений</h3>
+    {% if history %}
+      <ul>
+        {% for h in history %}
+          <li>{{ h.changed_at }} — {{ h.old_status or '—' }} → {{ h.new_status }}. {{ h.comment or '' }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>История пока пуста.</p>
+    {% endif %}
+  </div>
+
+  <div class="app-card">
+    <h3>Платежи</h3>
+    {% if payments %}
+      <ul>
+        {% for p in payments %}
+          <li>{{ p.created_at }} — {{ p.amount }} ₽ ({{ p.type }}, {{ p.method or '—' }}), статус: {{ p.status }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Платежей пока нет.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Мои заявки{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Мои заявки</h1>
+  <p>Введите телефон или имя, которое указывали при заявке.</p>
+
+  <form method="get" class="form" style="margin-bottom:20px;">
+    <label>Телефон или имя
+      <input type="text" name="contact" value="{{ contact }}" placeholder="например, 8987...">
+    </label>
+    <button type="submit" class="btn">Показать</button>
+  </form>
+
+  {% if contact %}
+    {% if apps %}
+      {% for a in apps %}
+      <div class="app-card">
+        <div class="app-head">
+          <b>#{{ a.id }} · {{ a.customer_name }}</b>
+          <span class="status status-{{ a.status }}">{{ a.status }}</span>
+        </div>
+        <p><b>Дата события:</b> {{ a.event_date }} · <b>Категория:</b> {{ a.category }}</p>
+        <p><b>Создана:</b> {{ a.created_at }}</p>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p>Заявки не найдены.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

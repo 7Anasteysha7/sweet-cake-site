@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}О кондитере{% endblock %}
+{% block content %}
+<div class="about-wrapper">
+    <div class="about-card">
+
+        <h2 class="about-title">О кондитере</h2>
+
+        <p class="about-greeting">Меня зовут <strong>Оксана</strong>, и вот уже более 5 лет я создаю торты на заказ. Для меня это не просто работа — это возможность подарить вам настоящий праздник.</p>
+
+        <div class="about-principles">
+            <h3>Мои принципы:</h3>
+            <ul class="about-list">
+                <li><span class="icon">🌱</span> <strong>Только натуральные ингредиенты</strong> — без растительных сливок и искусственных красителей.</li>
+                <li><span class="icon">✨</span> <strong>Индивидуальный дизайн</strong> — воплощу любую вашу идею и учту все пожелания.</li>
+                <li><span class="icon">🛡️</span> <strong>Гарантия качества</strong> — строгое соблюдение санитарных норм и сроков годности.</li>
+            </ul>
+        </div>
+
+        <p class="about-closing">Каждое изделие собирается вручную специально под ваш повод. Давайте создадим что-то особенное!</p>
+
+        <div class="about-stats">
+            <div class="stat-box">
+                <span class="stat-num">5+</span>
+                <span class="stat-text">лет опыта</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">500+</span>
+                <span class="stat-text">тортов испечено</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">100%</span>
+                <span class="stat-text">ручная работа</span>
+            </div>
+        </div>
+
+        <div class="about-action">
+            <a href="{{ url_for('apply') }}" class="btn-nav btn-large">Обсудить заказ</a>
+        </div>
+
+        <!-- БЛОК ЗОНЫ ДОСТАВКИ -->
+        <h2 style="margin-top:30px;">Зона доставки</h2>
+        <p>Доставка по городу — от 300 ₽ (зависит от района). Самовывоз — бесплатно (адрес уточняется после оформления заявки).</p>
+
+        <div style="margin-top:16px;">
+            <iframe
+                src="https://yandex.ru/map-widget/v1/?ll=76.652573%2C60.951160&mode=search&ol=geo&ouri=ymapsbm1%3A%2F%2Fgeo%3Fdata%3DCgg1MzE1OTM3MxJ20KDQvtGB0YHQuNGPLCDQpdCw0L3RgtGLLdCc0LDQvdGB0LjQudGB0LrQuNC5INCw0LLRgtC-0L3QvtC80L3Ri9C5INC-0LrRgNGD0LMg4oCUINCu0LPRgNCwLCDQndC40LbQvdC10LLQsNGA0YLQvtCy0YHQuiIKDSgemUIVEsFzQg%2C%2C&z=10.82"
+                width="100%"
+                height="400"
+                frameborder="0"
+                allowfullscreen="true"
+                style="border-radius:16px; border:0; display:block;">
+            </iframe>
+        </div>
+        <p style="font-size:13px; color:#888; margin-top:8px;">Карта-схема зоны доставки. Точный адрес и стоимость доставки согласуем после оформления заявки.</p>
+
+    </div>
+</div>
+{% endblock %}

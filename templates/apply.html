@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Онлайн-заявка{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Онлайн-заявка</h1>
+  <p>Заполните форму — я свяжусь с вами для расчёта стоимости.</p>
+
+  <form method="post" enctype="multipart/form-data" class="form">
+    <label>Имя *<input type="text" name="customer_name" required
+      value="{{ form.get('customer_name', '') }}"></label>
+
+    <label>Телефон или мессенджер *<input type="text" name="contact" required
+      value="{{ form.get('contact', '') }}"></label>
+
+    <label>Желаемая дата *<input type="date" name="event_date" required
+      value="{{ form.get('event_date', '') }}"></label>
+
+    <div id="date_info" style="margin-top:-8px; margin-bottom:12px; font-size:14px; color:#888;"></div>
+
+    <label>Категория изделия *
+      <select name="category" required>
+        <option value="">— выберите —</option>
+        {% for c in ['Торт', 'Бенто-торт', 'Свадебный торт', 'Десертный стол', 'Печенье'] %}
+          <option value="{{ c }}" {% if form.get('category') == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Выберите изделие *
+      <select name="product_id" id="product_id" required>
+        <option value="">— выберите —</option>
+        {% for p in products %}
+          <option value="{{ p.id }}"
+                  data-price="{{ p.base_price or 3000 }}"
+                  {% if form.get('product_id') == p.id|string %}selected{% endif %}>
+            {{ p.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <div id="ingredients_block" style="margin-top:12px;">
+      <h4>Состав выбранного изделия (можно убрать)</h4>
+      <div id="ingredients_list"></div>
+    </div>
+
+    <!-- Калькулятор стоимости -->
+    <div class="calc-box" style="margin-top:20px; padding:16px; background:#f9f6f2; border-radius:12px;">
+      <h4 style="margin-bottom:10px;">Калькулятор предварительной стоимости</h4>
+
+      <label>Вес
+        <select id="calc_weight">
+          <option value="1">1 кг</option>
+          <option value="1.6">2 кг</option>
+          <option value="2.2">3 кг</option>
+          <option value="3">4 кг</option>
+        </select>
+      </label>
+
+      <label>Тип декора
+        <select id="calc_decor">
+          <option value="1">Простой</option>
+          <option value="1.25">Средний</option>
+          <option value="1.5">Сложный</option>
+        </select>
+      </label>
+
+      <label>Срочность
+        <select id="calc_urgency">
+          <option value="1">Обычный (3+ дня)</option>
+          <option value="1.3">Срочный (1–2 дня)</option>
+        </select>
+      </label>
+
+      <div id="calc_result" style="margin-top:12px; font-size:18px; font-weight:700; color:#b5651d;">
+        Примерная стоимость: от — ₽
+      </div>
+      <p style="font-size:13px; color:#888; margin-top:4px;">
+        Итоговая цена — после согласования с кондитером.
+      </p>
+    </div>
+
+    <label>Размер / число персон
+      <input type="text" name="size_desc" placeholder="например, 2 кг / 12 персон"
+        value="{{ form.get('size_desc', '') }}"></label>
+
+    <label>Вкусовые предпочтения
+      <input type="text" name="flavor" placeholder="ваниль, шоколад, ягоды…"
+        value="{{ form.get('flavor', '') }}"></label>
+
+    <label>Описание оформления
+      <textarea name="style_desc" rows="3">{{ form.get('style_desc', '') }}</textarea></label>
+
+    <label>Референс-фото (до 5 МБ)
+      <input type="file" name="reference_image" accept="image/*"></label>
+
+    <label>Аллергены / особые условия
+      <textarea name="allergy_note" rows="2">{{ form.get('allergy_note', '') }}</textarea></label>
+
+    <label>Диапазон бюджета
+      <input type="text" name="budget_range" placeholder="например, 3000–5000 ₽"
+        value="{{ form.get('budget_range', '') }}"></label>
+
+    <div style="margin-top:20px; padding:16px; background:#f9f6f2; border-radius:12px;">
+      <p><b>Предоплата составляет 50%.</b> После согласования стоимости с вами свяжется кондитер и пришлёт реквизиты для перевода.</p>
+      <p><b>Срок изготовления:</b> от 3 дней. Свадебные торты — за 2 недели.</p>
+    </div>
+
+    <div style="margin: 16px 0;">
+      <label style="display:flex; align-items:flex-start; gap:8px;">
+        <input type="checkbox" name="consent" required style="margin-top:4px;">
+        <span>Я согласен(а) на обработку персональных данных
+          в соответствии с <a href="{{ url_for('privacy') }}" target="_blank">Политикой конфиденциальности</a></span>
+      </label>
+    </div>
+
+    <button type="submit" class="btn">Отправить заявку</button>
+  </form>
+</section>
+
+<script>
+// AJAX: состав изделия
+document.getElementById('product_id').addEventListener('change', function() {
+  const pid = this.value;
+  const list = document.getElementById('ingredients_list');
+  list.innerHTML = '';
+  if (!pid) return;
+  fetch(`/api/product/${pid}/ingredients`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.length) {
+        list.innerHTML = '<p style="color:#888;">Для этого изделия состав не указан.</p>';
+        return;
+      }
+      data.forEach(ing => {
+        const row = document.createElement('label');
+        row.style.display = 'block';
+        row.style.marginBottom = '4px';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.name = 'removed_ingredients';
+        cb.value = ing.id;
+        if (!ing.is_removable) cb.disabled = true;
+        row.appendChild(cb);
+        row.appendChild(document.createTextNode(
+          ' Убрать: ' + ing.name + (ing.is_allergen ? ' ⚠ аллерген' : '')
+        ));
+        list.appendChild(row);
+      });
+    });
+});
+
+// AJAX: проверка занятости даты
+document.querySelector('input[name="event_date"]').addEventListener('change', function() {
+  const date = this.value;
+  const info = document.getElementById('date_info');
+  if (!date) { info.textContent = ''; return; }
+  fetch(`/api/check_date?date=${date}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.count === 0) {
+        info.textContent = 'Дата свободна ✓';
+        info.style.color = '#2a7';
+      } else if (data.busy) {
+        info.textContent = `На эту дату уже ${data.count} заявок ⚠ может быть загружено`;
+        info.style.color = '#c44';
+      } else {
+        info.textContent = `На эту дату уже ${data.count} заявок`;
+        info.style.color = '#888';
+      }
+    });
+});
+
+// Калькулятор стоимости
+function updateCalc() {
+  const productSelect = document.getElementById('product_id');
+  const basePrice = parseFloat(productSelect.options[productSelect.selectedIndex]?.dataset.price) || 3000;
+
+  const weight = parseFloat(document.getElementById('calc_weight').value) || 1;
+  const decor = parseFloat(document.getElementById('calc_decor').value) || 1;
+  const urgency = parseFloat(document.getElementById('calc_urgency').value) || 1;
+
+  const total = Math.round((basePrice * weight * decor * urgency) / 100) * 100;
+  document.getElementById('calc_result').textContent =
+    `Примерная стоимость: от ${total.toLocaleString('ru-RU')} ₽`;
+}
+
+document.getElementById('calc_weight').addEventListener('change', updateCalc);
+document.getElementById('calc_decor').addEventListener('change', updateCalc);
+document.getElementById('calc_urgency').addEventListener('change', updateCalc);
+document.getElementById('product_id').addEventListener('change', updateCalc);
+document.addEventListener('DOMContentLoaded', updateCalc);
+</script>
+{% endblock %}

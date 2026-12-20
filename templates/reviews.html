@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Отзывы{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Отзывы</h1>
+
+  <div style="margin-bottom:20px;">
+    {% if reviews %}
+      {% for r in reviews %}
+      <div class="app-card">
+        <div class="app-head">
+          <b>{{ r.name }}</b>
+          <span>★ {{ r.rating }}/5</span>
+        </div>
+        <p>{{ r.text }}</p>
+        <p class="muted">{{ r.created_at }}</p>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p>Пока нет отзывов. Будьте первым!</p>
+    {% endif %}
+  </div>
+
+  <h2>Оставить отзыв</h2>
+  <form method="post" action="{{ url_for('add_review') }}" class="form">
+    <label>Имя *<input type="text" name="name" required></label>
+    <label>Оценка
+      <select name="rating">
+        <option value="5">5 — отлично</option>
+        <option value="4">4 — хорошо</option>
+        <option value="3">3 — нормально</option>
+        <option value="2">2 — плохо</option>
+        <option value="1">1 — ужасно</option>
+      </select>
+    </label>
+    <label>Текст отзыва *<textarea name="text" rows="4" required></textarea></label>
+    <button type="submit" class="btn">Отправить отзыв</button>
+  </form>
+</section>
+{% endblock %}

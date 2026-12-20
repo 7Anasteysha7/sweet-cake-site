@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<section class="narrow center">
+  <h1>Вход в админ-панель</h1>
+  <form method="post" class="form form-small">
+    <label>Логин<input type="text" name="username" required></label>
+    <label>Пароль<input type="password" name="password" required></label>
+    <button type="submit" class="btn">Войти</button>
+  </form>
+  <p class="hint">По умолчанию: admin / admin123</p>
+</section>
+{% endblock %}

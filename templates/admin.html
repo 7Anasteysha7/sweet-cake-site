@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель{% endblock %}
+{% block content %}
+<section class="wide">
+    <h1>Заявки</h1>
+
+    <div style="margin-bottom:20px; display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-small">📊 Дашборд</a>
+        <a href="{{ url_for('admin_export') }}" class="btn btn-small">⬇ Экспорт в CSV</a>
+        <a href="{{ url_for('admin_portfolio') }}" class="btn btn-small">🖼 Портфолио</a>
+        <a href="{{ url_for('admin_reviews') }}" class="btn btn-small">⭐ Отзывы</a>
+    </div>
+
+    <div class="stats">
+        {% for s in stats %}
+        <div class="stat"><b>{{ s.cnt }}</b><span>{{ s.status }}</span></div>
+        {% endfor %}
+    </div>
+
+    <div class="filters">
+        <a href="{{ url_for('admin') }}" class="{% if not current_filter %}active{% endif %}">Все</a>
+        {% for s in statuses %}
+        <a href="{{ url_for('admin', status=s) }}"
+           class="{% if current_filter == s %}active{% endif %}">{{ s }}</a>
+        {% endfor %}
+    </div>
+
+    {% if not rows %}<p>Заявок нет.</p>{% endif %}
+
+    {% for r in rows %}
+    <div class="app-card">
+        <div class="app-head">
+            <b>#{{ r.id }} · {{ r.customer_name }}</b>
+            <span class="status status-{{ r.status }}">{{ r.status }}</span>
+            <a href="{{ url_for('admin_application', app_id=r.id) }}"
+               class="btn btn-small" style="margin-left:auto;">Открыть карточку</a>
+        </div>
+        <p><b>Контакт:</b> {{ r.contact }}</p>
+        <p><b>Дата события:</b> {{ r.event_date }} · <b>Категория:</b> {{ r.category }}</p>
+        {% if r.size_desc %}<p><b>Размер:</b> {{ r.size_desc }}</p>{% endif %}
+        {% if r.flavor %}<p><b>Вкус:</b> {{ r.flavor }}</p>{% endif %}
+        {% if r.style_desc %}<p><b>Оформление:</b> {{ r.style_desc }}</p>{% endif %}
+        {% if r.allergy_note %}<p><b>Аллергены:</b> {{ r.allergy_note }}</p>{% endif %}
+        {% if r.budget_range %}<p><b>Бюджет:</b> {{ r.budget_range }}</p>{% endif %}
+        {% if r.reference_image %}
+        <p><a href="{{ url_for('uploaded_file', filename=r.reference_image) }}" target="_blank">Референс-фото</a></p>
+        {% endif %}
+        <p class="muted">Создано: {{ r.created_at }} · Обновлено: {{ r.updated_at }}</p>
+
+        <form method="post" action="{{ url_for('update_application', app_id=r.id) }}" class="inline-form">
+            <select name="status">
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if r.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="admin_quote" placeholder="Стоимость, ₽" value="{{ r.admin_quote or '' }}">
+            <input type="text" name="admin_note" placeholder="Внутренняя заметка" value="{{ r.admin_note or '' }}">
+            <button type="submit" class="btn btn-small">Сохранить</button>
+        </form>
+    </div>
+    {% endfor %}
+
+    <div class="admin-questions" style="margin-top: 50px; padding-top: 30px; border-top: 2px dashed #eee;">
+        <h2 style="margin-bottom: 20px; color: #333;">Вопросы от клиентов</h2>
+        {% if questions %}
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            {% for q in questions %}
+            <div class="app-card" style="border-left: 4px solid #d4a373; padding: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <b style="color: #333; font-size: 16px;">{{ q.name }}</b>
+                    <span style="color: #888; font-size: 13px;">{{ q.created_at[:16] }}</span>
+                </div>
+                <p style="margin: 5px 0; color: #666; font-size: 14px;">
+                    <b>Контакт:</b> {{ q.contact }}
+                </p>
+                <div style="background: #f9f9f9; padding: 10px; border-radius: 8px; margin-top: 10px; color: #444;">
+                    {{ q.question_text }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color: #777; font-style: italic;">Пока нет новых вопросов.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
